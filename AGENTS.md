@@ -123,3 +123,26 @@ Kullanıcının hedefi: sosyal medya hesaplarını tek tek ekleyip içerik payla
 - Mümkün olan her şeyi CLI/API ile ajan yapar; tarayıcıda kullanıcıya sadece anahtar/giriş ekranı bırakılır.
 - n8n: `n8n.cmd` `C:\Users\idoca\AppData\Local\Programs\nodejs` içinde, arayüz http://localhost:5678, veri `C:\Users\idoca\.n8n`. JSON dosyalarını BOM'suz UTF-8 yaz. n8n sekmesinde browser-id başlığı olmadan `/rest` çağrısı yapma (oturumu düşürür).
 - Kanıt olmadan "canlı", "çalışıyor", "büyüdü" deme; ölçülemeyen değer için "veri yok".
+## Web ve Micro-Tool Fabrikası Kuralları (Codex Cloud)
+
+Bu bölüm, `getsocialora.com` web sitesine Codex Cloud üzerinden otonom Micro-Tool ve SEO içeriği üretilirken uyulması zorunlu kuralları tanımlar. Yeni araç eklerken mutlaka kök dizindeki `TOOL_TEMPLATE.md` şablonunu izle.
+
+### Teknoloji Yığını
+- **Framework:** Next.js 16 (App Router), React 19, TypeScript 5.7
+- **Stil:** Tailwind CSS v4 (`app/globals.css` içindeki `@theme inline`), `shadcn` (`components/ui/`), `lucide-react`
+- **Paket Yöneticisi:** `pnpm`
+
+### Tasarım Sistemi Koruma Kuralları
+- **Karanlık Tema ve Tokenlar:** Site varsayılan olarak karanlık temadadır (`color-scheme: dark`). Tüm renkler `app/globals.css` içindeki OKLCH CSS değişkenlerini (`--background`, `--foreground`, `--card`, `--primary`, `--secondary`, `--muted`, `--accent`, `--destructive`, `--success`, `--warning`, `--brand-warm`, `--border`) ve `--radius: 0.75rem` değerini kullanmalıdır. Sabit hex/rgb renk kodu yazma ve ayrı bir `tailwind.config.*` dosyası oluşturma.
+- **Tipografi:** Yalnızca `app/layout.tsx` içinde tanımlı `Geist` (`--font-geist-sans`) ve `Geist_Mono` (`--font-geist-mono`) fontlarını kullan.
+- **Global Bileşenlere Dokunma:** Yeni araç eklerken `app/layout.tsx`, `SiteHeader`, `SiteFooter` veya ilgisiz mevcut sayfaları değiştirme.
+
+### Araç Mimarisi ve SEO Standartları
+- **Öncelikli Mimari:** Yeni araçları `lib/tool-data/` altındaki uygun kategori dosyasına (`ToolDef`) ekle ve `lib/tool-list.ts` üzerinden dışa aktarıldığından emin ol. Gerekliyse `components/tools/` altına istemci bileşenini (`'use client'`) ekle ve `components/tools/tool-page-view.tsx` içindeki `Widget` ile `STEPS` haritasına bağla. Böylece `app/tools/[slug]/page.tsx` statik rota, `buildToolsMetadata` ve JSON-LD (`SoftwareApplication`, `FAQPage`, `BreadcrumbList`) şemalarını otomatik üretir.
+- **Özel Sayfa İstisnası:** Yalnızca özel sayfa düzeni gereken durumlarda `app/tools/<slug>/page.tsx` aç (referans: `app/tools/instagram-engagement-rate-calculator/page.tsx`) ve mutlaka `buildToolsMetadata` ile JSON-LD şemalarını ekle.
+- **İçerik ve Dil:** Site kullanıcı arayüzü ve SEO metinleri doğal, net, somut fayda sağlayan İngilizce olmalıdır. Robotik kalıp, uydurma metrik veya büyüme garantisi kullanma.
+- **Zorunlu Alanlar:** Her araçta `title`, `h1`, `description`, `intro`, en az 3 uygulanabilir `tips` ve en az 4 gerçek `faqs` kaydı bulunmalıdır.
+
+### Doğrulama ve Hijyen
+- Değişiklikleri bitirmeden önce `pnpm build` (ve TypeScript tip kontrolü) çalıştırarak sıfır hata olduğunu doğrula.
+- Web/araç görevlerinde `automation/telegram/` dosyalarına dokunma, gizli anahtar (`.env`, token) commit etme.
